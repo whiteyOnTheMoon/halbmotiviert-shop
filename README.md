@@ -64,7 +64,7 @@ cp .env.example .env && chmod 600 .env
 nano .env
 ```
 
-Passwörter erzeugen mit `openssl rand -base64 24 | tr -d '/+='`. In der `.env` keine Leerzeichen in Werten verwenden.
+Passwörter erzeugen mit `openssl rand -base64 24 | tr -d '/+='`. Werte in der `.env` brauchen keine Anführungszeichen, auch nicht mit Leerzeichen.
 
 | Feld | Inhalt |
 |---|---|

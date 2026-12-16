@@ -5,7 +5,16 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 [ -f .env ] || { echo "Fehlt: .env (cp .env.example .env und ausfüllen)"; exit 1; }
-set -a; . ./.env; set +a
+# .env wie Docker Compose lesen: Werte dürfen Leerzeichen enthalten und werden nie als Befehl ausgeführt.
+while IFS= read -r line || [ -n "$line" ]; do
+  line="${line%$'\r'}"
+  [[ -z "${line// }" || "$line" =~ ^[[:space:]]*# ]] && continue
+  key="${line%%=*}"; val="${line#*=}"
+  key="${key//[[:space:]]/}"
+  [[ "$key" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || continue
+  if [[ "$val" =~ ^\"(.*)\"$ || "$val" =~ ^\'(.*)\'$ ]]; then val="${BASH_REMATCH[1]}"; fi
+  export "$key=$val"
+done < .env
 
 for v in SITE_URL CLOUDFLARE_TUNNEL_TOKEN DB_NAME DB_USER DB_PASSWORD DB_ROOT_PASSWORD ADMIN_USER ADMIN_EMAIL ADMIN_PASSWORD SHOP_COUNTRY; do
   [ -n "${!v:-}" ] || { echo "Bitte in .env ausfüllen: $v"; exit 1; }
