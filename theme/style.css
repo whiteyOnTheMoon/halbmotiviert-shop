@@ -1,0 +1,24 @@
+/*
+Theme Name: halbmotiviert
+Description: Child-Theme von Twenty Twenty-Five im halbmotiviert-Look: Creme, Tinte, Rot, DM Serif Display und Inter.
+Template: twentytwentyfive
+Version: 1.0.0
+Requires at least: 6.7
+Requires PHP: 8.1
+Text Domain: halbmotiviert
+License: GPL-2.0-or-later
+*/
+
+/* Preise und Rabatte im Akzent, wie die Pointe auf den Posts */
+.wc-block-components-product-price ins,
+.wc-block-grid__product-price ins,
+.price ins {
+	color: var(--wp--preset--color--accent-3);
+	text-decoration: none;
+}
+
+/* Sichtbarer Fokus für Tastaturbedienung */
+:where(a, button, input, select, textarea):focus-visible {
+	outline: 2px solid var(--wp--preset--color--accent-3);
+	outline-offset: 2px;
+}

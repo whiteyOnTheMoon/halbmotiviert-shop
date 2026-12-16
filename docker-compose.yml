@@ -1,0 +1,89 @@
+name: halbmotiviert-shop
+
+# Gemeinsame Einstellungen für WordPress und WP-CLI, damit beide dieselbe Konfiguration lesen.
+x-wordpress-env: &wordpress-env
+  WORDPRESS_DB_HOST: db
+  WORDPRESS_DB_NAME: ${DB_NAME}
+  WORDPRESS_DB_USER: ${DB_USER}
+  WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+  WORDPRESS_TABLE_PREFIX: hm_
+  SITE_URL: ${SITE_URL}
+  WORDPRESS_CONFIG_EXTRA: |
+    // Hinter dem Cloudflare-Tunnel: HTTPS und echte Besucher-IP erkennen.
+    if ((isset($$_SERVER['HTTP_X_FORWARDED_PROTO']) && strpos($$_SERVER['HTTP_X_FORWARDED_PROTO'], 'https') !== false)
+      || (isset($$_SERVER['HTTP_CF_VISITOR']) && strpos($$_SERVER['HTTP_CF_VISITOR'], 'https') !== false)) {
+      $$_SERVER['HTTPS'] = 'on';
+    }
+    if (!empty($$_SERVER['HTTP_CF_CONNECTING_IP'])) {
+      $$_SERVER['REMOTE_ADDR'] = $$_SERVER['HTTP_CF_CONNECTING_IP'];
+    }
+    define('WP_HOME', getenv_docker('SITE_URL', 'https://halbmotiviert.de'));
+    define('WP_SITEURL', getenv_docker('SITE_URL', 'https://halbmotiviert.de'));
+    define('FORCE_SSL_ADMIN', true);
+    // Keine Code-Bearbeitung im Admin: Änderungen am Theme laufen über Git.
+    define('DISALLOW_FILE_EDIT', true);
+    define('WP_MEMORY_LIMIT', '256M');
+    define('WP_MAX_MEMORY_LIMIT', '512M');
+    define('WP_AUTO_UPDATE_CORE', 'minor');
+    define('WP_POST_REVISIONS', 10);
+    define('WP_ENVIRONMENT_TYPE', 'production');
+
+x-wordpress-volumes: &wordpress-volumes
+  # WordPress, Plugins und Uploads liegen im Projektordner unter ./data/wordpress
+  - ./data/wordpress:/var/www/html
+  # Eigenes Theme und Sicherheits-Plugin kommen aus diesem Repository
+  - ./theme:/var/www/html/wp-content/themes/halbmotiviert:ro
+  - ./mu-plugins/halbmotiviert-security.php:/var/www/html/wp-content/mu-plugins/halbmotiviert-security.php:ro
+  - ./config/php.ini:/usr/local/etc/php/conf.d/halbmotiviert.ini:ro
+
+services:
+  db:
+    image: mariadb:11.4
+    container_name: halbmotiviert-shop-db
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_NAME}
+      MARIADB_USER: ${DB_USER}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - ./data/db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  wordpress:
+    image: wordpress:php8.4-apache
+    container_name: halbmotiviert-shop-wordpress
+    restart: unless-stopped
+    environment: *wordpress-env
+    volumes: *wordpress-volumes
+    depends_on:
+      db:
+        condition: service_healthy
+    # Kein Port nach außen: Der Zugang läuft nur über den Cloudflare-Tunnel.
+
+  # Werkzeug für Einrichtung und Wartung, läuft nur bei Bedarf (./setup.sh, ./wp.sh).
+  wpcli:
+    image: wordpress:cli-php8.4
+    profiles: ["tools"]
+    user: "33:33"
+    environment:
+      <<: *wordpress-env
+      HOME: /tmp
+    volumes: *wordpress-volumes
+    depends_on:
+      db:
+        condition: service_healthy
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: halbmotiviert-shop-tunnel
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      - TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - wordpress

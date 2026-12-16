@@ -1,0 +1,9 @@
+# Zugangsdaten
+.env
+
+# WordPress, Plugins, Uploads und Datenbank leben auf dem Server, nicht im Git
+data/
+backups/
+
+# Schriften werden beim Einrichten lokal heruntergeladen
+theme/assets/fonts/*.woff2
