@@ -94,6 +94,13 @@ step "Theme aktivieren"
 wp theme install twentytwentyfive >/dev/null 2>&1 || true
 wp theme activate halbmotiviert
 
+step "Logo als Website-Icon (Browser-Tab, Lesezeichen, Handy-Startbildschirm)"
+icon="$(wp option get site_icon 2>/dev/null | tr -d '[:space:]' || true)"
+if [ -z "$icon" ] || [ "$icon" = 0 ]; then
+  icon="$(wp media import /var/www/html/wp-content/themes/halbmotiviert/assets/brand/icon-512.png --title="halbmotiviert Icon" --porcelain | tr -d '[:space:]')"
+  wp option update site_icon "$icon" >/dev/null
+fi
+
 step "Seiten mit festen Adressen (Menü und Fußzeile verlinken auf diese)"
 # Seite finden oder anlegen: zuerst die in WordPress, WooCommerce oder Germanized hinterlegte,
 # dann eine mit passender Adresse, sonst neu mit Platzhalter. Vorhandene Texte bleiben unangetastet.

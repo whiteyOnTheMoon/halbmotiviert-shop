@@ -28,12 +28,23 @@ License: GPL-2.0-or-later
 	background: var(--hm-cream);
 }
 .hm-header-row { gap: 16px; }
-.hm-logo, .hm-logo a {
-	font-family: var(--hm-serif);
-	font-size: clamp(22px, 3vw, 28px);
-	text-decoration: none;
+/* Logo: halb volle Batterie wie das Instagram-Profilbild, dazu der Schriftzug */
+.hm-brand {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
 	color: var(--hm-ink);
+	text-decoration: none;
+	line-height: 1;
 }
+.hm-brand-mark { width: 40px; height: auto; flex: none; }
+.hm-brand-word { font-family: var(--hm-serif); font-size: clamp(22px, 3vw, 28px); letter-spacing: -.01em; }
+.hm-brand-word em { color: var(--hm-red); }
+.hm-brand:hover .hm-brand-word em { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.hm-brand-lg .hm-brand-mark { width: 52px; }
+.hm-brand-lg .hm-brand-word { font-size: 32px; }
+.hm-insta .hm-brand, .hm-coming-soon .hm-brand { color: inherit; }
 .hm-header-tools { gap: 18px; align-items: center; }
 .hm-nav a { text-decoration: none; font-weight: 500; }
 .hm-nav a:hover { color: var(--hm-red); }
@@ -161,14 +172,14 @@ License: GPL-2.0-or-later
 }
 .hm-footer-row { gap: 32px; margin-bottom: 32px; }
 .hm-footer-brand p { margin: 0 0 8px; }
-.hm-footer-logo { font-family: var(--hm-serif); font-size: 28px; }
-.hm-footer-logo em { color: var(--hm-red); }
+.hm-footer-brand .hm-brand { margin-bottom: 14px; }
 .hm-legal a { text-decoration: none; color: var(--hm-muted); }
 .hm-legal a:hover { color: var(--hm-red); }
 
 /* ---------- Coming-Soon-Seite ---------- */
 .hm-coming-soon { min-height: 100vh; display: flex; align-items: center; }
 .hm-coming-soon .hm-hero { width: 100%; }
+.hm-coming-soon .hm-brand { margin-bottom: 40px; }
 
 /* Sichtbarer Fokus für Tastaturbedienung */
 :where(a, button, input, select, textarea):focus-visible {
