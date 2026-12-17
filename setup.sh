@@ -16,10 +16,13 @@ while IFS= read -r line || [ -n "$line" ]; do
   export "$key=$val"
 done < .env
 
-for v in SITE_URL CLOUDFLARE_TUNNEL_TOKEN DB_NAME DB_USER DB_PASSWORD DB_ROOT_PASSWORD ADMIN_USER ADMIN_EMAIL ADMIN_PASSWORD SHOP_COUNTRY; do
+for v in SITE_URL CLOUDFLARE_TUNNEL_TOKEN DB_NAME DB_USER DB_PASSWORD DB_ROOT_PASSWORD ADMIN_USER ADMIN_EMAIL ADMIN_PASSWORD SHOP_COUNTRY SHOP_EMAIL MAIL_FROM; do
   [ -n "${!v:-}" ] || { echo "Bitte in .env ausfüllen: $v"; exit 1; }
 done
 case "$SHOP_COUNTRY" in AT|DE) ;; *) echo "SHOP_COUNTRY muss AT oder DE sein."; exit 1 ;; esac
+TAX_MODE="${TAX_MODE:-kleinunternehmer}"
+case "$TAX_MODE" in kleinunternehmer|regel) ;; *) echo "TAX_MODE muss kleinunternehmer oder regel sein."; exit 1 ;; esac
+MAIL_FROM_NAME="${MAIL_FROM_NAME:-halbmotiviert}"
 case "$ADMIN_USER" in admin|administrator|root) echo "Bitte einen anderen ADMIN_USER als '$ADMIN_USER' wählen."; exit 1 ;; esac
 
 SITE_TITLE="${SITE_TITLE:-halbmotiviert}"
@@ -83,8 +86,8 @@ wp plugin install woocommerce-germanized --activate
 wp language plugin install --all de_DE >/dev/null 2>&1 || true
 wp wc tool run install_pages --user="$ADMIN_USER" >/dev/null 2>&1 || true
 
-step "Weitere Plugins: Stripe (Zahlungen), FluentSMTP (E-Mail-Versand), Login-Schutz"
-for plugin in woocommerce-gateway-stripe fluent-smtp limit-login-attempts-reloaded; do
+step "Weitere Plugins: Stripe (Zahlungen), FluentSMTP (E-Mail-Versand), Login-Schutz, Zwei-Faktor-Anmeldung"
+for plugin in woocommerce-gateway-stripe fluent-smtp limit-login-attempts-reloaded two-factor; do
   wp plugin is-installed "$plugin" >/dev/null 2>&1 || wp plugin install "$plugin"
   wp plugin activate "$plugin" >/dev/null
 done
@@ -143,15 +146,51 @@ wp option update woocommerce_price_num_decimals 2
 wp option update woocommerce_allowed_countries specific
 wp option update woocommerce_specific_allowed_countries '["AT","DE"]' --format=json
 wp option update woocommerce_ship_to_countries ''
-wp option update woocommerce_calc_taxes yes
-wp option update woocommerce_prices_include_tax yes
 wp option update woocommerce_tax_display_shop incl
 wp option update woocommerce_tax_display_cart incl
+if [ "$TAX_MODE" = kleinunternehmer ]; then
+  # Kleinunternehmer: keine Umsatzsteuer berechnen oder ausweisen. Germanized zeigt den Hinweis dazu.
+  wp option update woocommerce_calc_taxes no
+  wp option update woocommerce_prices_include_tax yes
+  wp option update woocommerce_gzd_small_enterprise yes >/dev/null 2>&1 || true
+else
+  wp option update woocommerce_calc_taxes yes
+  wp option update woocommerce_prices_include_tax yes
+  wp option update woocommerce_gzd_small_enterprise no >/dev/null 2>&1 || true
+fi
 wp option update woocommerce_weight_unit kg
 wp option update woocommerce_dimension_unit cm
 wp option update woocommerce_enable_reviews no
 wp option update woocommerce_onboarding_profile '{"skipped":true}' --format=json
 wp option update woocommerce_task_list_hidden yes
+
+step "E-Mail-Adressen"
+wp option update admin_email "$SHOP_EMAIL"
+wp option update woocommerce_email_from_name "$MAIL_FROM_NAME"
+wp option update woocommerce_email_from_address "$MAIL_FROM"
+wp option update woocommerce_stock_email_recipient "$SHOP_EMAIL"
+for mail in new_order cancelled_order failed_order; do
+  if wp option get "woocommerce_${mail}_settings" >/dev/null 2>&1; then
+    wp option patch update "woocommerce_${mail}_settings" recipient "$SHOP_EMAIL" >/dev/null 2>&1 \
+      || wp option patch insert "woocommerce_${mail}_settings" recipient "$SHOP_EMAIL" >/dev/null
+  else
+    wp option update "woocommerce_${mail}_settings" "{\"enabled\":\"yes\",\"recipient\":\"$SHOP_EMAIL\"}" --format=json >/dev/null
+  fi
+done
+
+step "Datenschutzfreundlich: keine Tracking-Cookies, keine Datenweitergabe an WooCommerce"
+# Bestellherkunft (Order Attribution) setzt Cookies im Browser der Kunden. Ohne sie braucht der Shop kein Cookie-Banner.
+wp option update woocommerce_feature_order_attribution_enabled no
+wp option update woocommerce_allow_tracking no
+wp option update woocommerce_show_marketplace_suggestions no
+wp option update woocommerce_feature_remote_logging_enabled no >/dev/null 2>&1 || true
+wp option update woocommerce_analytics_enabled yes >/dev/null 2>&1 || true
+
+step "Kundenkonten: Gastbestellung erlaubt, Passwort-Links statt Passwörtern per Mail"
+wp option update woocommerce_enable_guest_checkout yes
+wp option update woocommerce_enable_checkout_login_reminder yes
+wp option update woocommerce_registration_generate_password yes
+wp option update woocommerce_registration_generate_username yes
 
 step "Shop vorerst geschlossen halten (Coming-Soon-Seite, nicht in Suchmaschinen)"
 if [ ! -f data/.launched ]; then

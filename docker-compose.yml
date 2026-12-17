@@ -8,6 +8,9 @@ x-wordpress-env: &wordpress-env
   WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
   WORDPRESS_TABLE_PREFIX: hm_
   SITE_URL: ${SITE_URL}
+  SHOP_EMAIL: ${SHOP_EMAIL:-}
+  MAIL_FROM: ${MAIL_FROM:-}
+  MAIL_FROM_NAME: ${MAIL_FROM_NAME:-halbmotiviert}
   WORDPRESS_CONFIG_EXTRA: |
     // Hinter dem Cloudflare-Tunnel: HTTPS und echte Besucher-IP erkennen.
     if ((isset($$_SERVER['HTTP_X_FORWARDED_PROTO']) && strpos($$_SERVER['HTTP_X_FORWARDED_PROTO'], 'https') !== false)
@@ -34,6 +37,7 @@ x-wordpress-volumes: &wordpress-volumes
   # Eigenes Theme und Sicherheits-Plugin kommen aus diesem Repository
   - ./theme:/var/www/html/wp-content/themes/halbmotiviert:ro
   - ./mu-plugins/halbmotiviert-security.php:/var/www/html/wp-content/mu-plugins/halbmotiviert-security.php:ro
+  - ./mu-plugins/halbmotiviert-mail.php:/var/www/html/wp-content/mu-plugins/halbmotiviert-mail.php:ro
   - ./config/php.ini:/usr/local/etc/php/conf.d/halbmotiviert.ini:ro
 
 services:
