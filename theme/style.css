@@ -186,3 +186,7 @@ License: GPL-2.0-or-later
 	outline: 2px solid var(--hm-red);
 	outline-offset: 2px;
 }
+
+/* Germanized: Gewährleistungs-Label im Footer ausblenden.
+   Nur die globale Footer-Ausgabe, Produktseite, Kasse und E-Mails bleiben unberührt. */
+.wc-gzd-legal-guarantee-footer { display: none !important; }
