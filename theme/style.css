@@ -2,23 +2,176 @@
 Theme Name: halbmotiviert
 Description: Child-Theme von Twenty Twenty-Five im halbmotiviert-Look: Creme, Tinte, Rot, DM Serif Display und Inter.
 Template: twentytwentyfive
-Version: 1.0.0
+Version: 1.1.0
 Requires at least: 6.7
 Requires PHP: 8.1
 Text Domain: halbmotiviert
 License: GPL-2.0-or-later
 */
 
-/* Preise und Rabatte im Akzent, wie die Pointe auf den Posts */
+:root {
+	--hm-cream: var(--wp--preset--color--base, #F4EFE6);
+	--hm-ink: var(--wp--preset--color--contrast, #1F1D1A);
+	--hm-red: var(--wp--preset--color--accent-3, #C23A25);
+	--hm-red-soft: var(--wp--preset--color--accent-1, #F6DDD7);
+	--hm-muted: var(--wp--preset--color--accent-4, #6B655C);
+	--hm-paper: var(--wp--preset--color--accent-5, #FBF8F2);
+	--hm-line: var(--wp--preset--color--accent-6, #DDD5C8);
+	--hm-serif: var(--wp--preset--font-family--dm-serif-display, Georgia, serif);
+	--hm-pad: clamp(20px, 5vw, 64px);
+}
+
+/* ---------- Kopf ---------- */
+.hm-header {
+	padding: 18px var(--hm-pad);
+	border-bottom: 1px solid var(--hm-line);
+	background: var(--hm-cream);
+}
+.hm-header-row { gap: 16px; }
+.hm-logo, .hm-logo a {
+	font-family: var(--hm-serif);
+	font-size: clamp(22px, 3vw, 28px);
+	text-decoration: none;
+	color: var(--hm-ink);
+}
+.hm-header-tools { gap: 18px; align-items: center; }
+.hm-nav a { text-decoration: none; font-weight: 500; }
+.hm-nav a:hover { color: var(--hm-red); }
+
+/* ---------- Gemeinsame Bausteine ---------- */
+.hm-main { margin: 0; }
+.hm-kicker {
+	margin: 0;
+	font-size: 14px;
+	font-weight: 600;
+	letter-spacing: .12em;
+	text-transform: uppercase;
+	color: var(--hm-red);
+}
+.hm-muted { color: var(--hm-muted); }
+.hm-small { font-size: 14px; }
+
+/* Spruch wie auf den Posts: Aufbau in Tinte, Pointe kursiv in Rot */
+.hm-hero {
+	padding: clamp(48px, 10vw, 128px) var(--hm-pad) clamp(40px, 8vw, 96px);
+}
+.hm-hero > * { max-width: 900px; }
+.hm-setup {
+	margin: 18px 0 0;
+	font-size: clamp(44px, 8vw, 104px);
+	line-height: 1.02;
+}
+.hm-punch {
+	margin: 6px 0 0;
+	font-family: var(--hm-serif);
+	font-style: italic;
+	font-size: clamp(36px, 6.4vw, 84px);
+	line-height: 1.06;
+	color: var(--hm-red);
+}
+.hm-lead {
+	margin-top: 28px;
+	font-size: clamp(17px, 2vw, 20px);
+	max-width: 560px !important;
+	color: var(--hm-muted);
+}
+.hm-buttons { margin-top: 28px; gap: 12px; }
+.hm-buttons .wp-block-button__link { min-height: 48px; padding: 12px 22px; }
+.wp-block-button.is-style-outline .wp-block-button__link {
+	background: transparent;
+	color: var(--hm-ink);
+	border: 2px solid var(--hm-ink);
+}
+.wp-block-button.is-style-outline .wp-block-button__link:hover {
+	background: var(--hm-ink);
+	color: var(--hm-cream);
+}
+
+/* Die Motivationsanzeige, das Erkennungszeichen von halbmotiviert */
+.hm-meter { margin-top: clamp(40px, 7vw, 80px); max-width: 560px !important; }
+.hm-meter-label {
+	display: flex;
+	justify-content: space-between;
+	font-size: 15px;
+	font-weight: 500;
+	margin-bottom: 10px;
+}
+.hm-meter-segs { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
+.hm-meter-segs i { display: block; height: 16px; border-radius: 4px; border: 2px solid var(--hm-ink); }
+.hm-meter-segs i.on { background: var(--hm-red); border-color: var(--hm-red); }
+.hm-meter-segs i.half { background: var(--hm-red); border-color: var(--hm-red); opacity: .5; }
+
+/* ---------- Abschnitte der Startseite ---------- */
+.hm-section {
+	padding: clamp(48px, 8vw, 96px) var(--hm-pad);
+	border-top: 1px solid var(--hm-line);
+}
+.hm-section > * { max-width: 1200px; }
+.hm-section-title { font-size: clamp(30px, 4.5vw, 52px); margin-bottom: 32px; }
+.hm-section-title em { color: var(--hm-red); }
+
+.hm-points {
+	list-style: none;
+	padding: 0;
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+	gap: 16px;
+}
+.hm-points li {
+	background: var(--hm-paper);
+	border: 1px solid var(--hm-line);
+	border-radius: 14px;
+	padding: 22px;
+	color: var(--hm-muted);
+}
+.hm-points li strong { display: block; margin-bottom: 6px; color: var(--hm-ink); font-size: 18px; }
+
+.hm-insta {
+	padding: clamp(56px, 9vw, 112px) var(--hm-pad);
+	background: var(--hm-ink);
+	color: var(--hm-cream);
+}
+.hm-insta-title { color: var(--hm-cream); font-size: clamp(36px, 6vw, 72px); }
+.hm-insta-title em { color: #F07A62; }
+.hm-insta .wp-block-button__link:hover { background: var(--hm-cream); color: var(--hm-ink); }
+
+/* ---------- Produkte ---------- */
+.woocommerce ul.products li.product a img,
+.wc-block-components-product-image img {
+	border-radius: 14px;
+	background: var(--hm-paper);
+}
+.woocommerce ul.products li.product .woocommerce-loop-product__title {
+	font-family: var(--hm-serif);
+	font-weight: 400;
+	font-size: 22px;
+}
 .wc-block-components-product-price ins,
 .wc-block-grid__product-price ins,
 .price ins {
-	color: var(--wp--preset--color--accent-3);
+	color: var(--hm-red);
 	text-decoration: none;
 }
 
+/* ---------- Fuß ---------- */
+.hm-footer {
+	padding: clamp(40px, 6vw, 72px) var(--hm-pad) 32px;
+	border-top: 1px solid var(--hm-line);
+	background: var(--hm-paper);
+}
+.hm-footer-row { gap: 32px; margin-bottom: 32px; }
+.hm-footer-brand p { margin: 0 0 8px; }
+.hm-footer-logo { font-family: var(--hm-serif); font-size: 28px; }
+.hm-footer-logo em { color: var(--hm-red); }
+.hm-legal a { text-decoration: none; color: var(--hm-muted); }
+.hm-legal a:hover { color: var(--hm-red); }
+
+/* ---------- Coming-Soon-Seite ---------- */
+.hm-coming-soon { min-height: 100vh; display: flex; align-items: center; }
+.hm-coming-soon .hm-hero { width: 100%; }
+
 /* Sichtbarer Fokus für Tastaturbedienung */
 :where(a, button, input, select, textarea):focus-visible {
-	outline: 2px solid var(--wp--preset--color--accent-3);
+	outline: 2px solid var(--hm-red);
 	outline-offset: 2px;
 }

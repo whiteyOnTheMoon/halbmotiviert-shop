@@ -83,9 +83,48 @@ wp plugin install woocommerce-germanized --activate
 wp language plugin install --all de_DE >/dev/null 2>&1 || true
 wp wc tool run install_pages --user="$ADMIN_USER" >/dev/null 2>&1 || true
 
+step "Weitere Plugins: Stripe (Zahlungen), FluentSMTP (E-Mail-Versand), Login-Schutz"
+for plugin in woocommerce-gateway-stripe fluent-smtp limit-login-attempts-reloaded; do
+  wp plugin is-installed "$plugin" >/dev/null 2>&1 || wp plugin install "$plugin"
+  wp plugin activate "$plugin" >/dev/null
+done
+wp language plugin install --all de_DE >/dev/null 2>&1 || true
+
 step "Theme aktivieren"
 wp theme install twentytwentyfive >/dev/null 2>&1 || true
 wp theme activate halbmotiviert
+
+step "Seiten mit festen Adressen (Menü und Fußzeile verlinken auf diese)"
+# Seite finden oder anlegen: zuerst die in WordPress, WooCommerce oder Germanized hinterlegte,
+# dann eine mit passender Adresse, sonst neu mit Platzhalter. Vorhandene Texte bleiben unangetastet.
+ensure_page() {
+  local slug="$1" title="$2" content="$3"; shift 3
+  local id="" opt
+  for opt in "$@"; do
+    id="$(wp option get "$opt" 2>/dev/null | tr -d '[:space:]' || true)"
+    if [[ "$id" =~ ^[0-9]+$ ]] && [ "$id" != 0 ] && [ "$(wp post get "$id" --field=post_type 2>/dev/null)" = page ]; then break; fi
+    id=""
+  done
+  [ -n "$id" ] || id="$(wp post list --post_type=page --name="$slug" --post_status=any --field=ID 2>/dev/null | head -n1 | tr -d '[:space:]')"
+  if [ -z "$id" ]; then
+    local template=""; [ "$slug" = ueber-uns ] && template="--page_template=page-plain"
+    id="$(wp post create - --post_type=page --post_status=publish --post_title="$title" --post_name="$slug" $template --porcelain < "content/$content" | tr -d '[:space:]')"
+    echo "   angelegt: /$slug/"
+  else
+    wp post update "$id" --post_name="$slug" --post_status=publish >/dev/null
+    echo "   vorhanden: /$slug/"
+  fi
+  for opt in "$@"; do wp option update "$opt" "$id" >/dev/null; done
+}
+ensure_page ueber-uns "Über uns" ueber-uns.html
+ensure_page impressum "Impressum" rechtstext-platzhalter.html woocommerce_imprint_page_id
+ensure_page datenschutz "Datenschutzerklärung" rechtstext-platzhalter.html wp_page_for_privacy_policy woocommerce_data_security_page_id
+ensure_page agb "AGB" rechtstext-platzhalter.html woocommerce_terms_page_id
+ensure_page widerrufsbelehrung "Widerrufsbelehrung" rechtstext-platzhalter.html woocommerce_revocation_page_id
+ensure_page versand-und-zahlung "Versand und Zahlung" rechtstext-platzhalter.html woocommerce_shipping_costs_page_id woocommerce_payment_methods_page_id
+shop_id="$(wp option get woocommerce_shop_page_id 2>/dev/null | tr -d '[:space:]' || true)"
+[[ "$shop_id" =~ ^[0-9]+$ ]] && [ "$shop_id" != 0 ] && wp post update "$shop_id" --post_name=shop >/dev/null || true
+wp rewrite flush --hard >/dev/null
 
 step "Shop-Einstellungen"
 wp option update woocommerce_default_country "$SHOP_COUNTRY"

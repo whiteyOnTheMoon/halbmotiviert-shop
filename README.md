@@ -96,23 +96,39 @@ Das dauert beim ersten Mal ein paar Minuten. Danach:
 - WooCommerce: Euro, Preise inklusive MwSt., Verkauf und Versand nach Österreich und Deutschland
 - **Germanized für WooCommerce**: Pflichtangaben für DE und AT, z. B. Grundpreise, Lieferzeiten,
   Button „zahlungspflichtig bestellen“ und Checkboxen für AGB und Widerruf
+- **Stripe** für Zahlungen, **FluentSMTP** für den E-Mail-Versand, **Limit Login Attempts Reloaded** gegen Passwort-Angriffe
 - Theme **halbmotiviert**: Creme, Tinte, Rot, DM Serif Display und Inter wie auf Instagram.
   Die Schriften liegen auf deinem Server, es werden keine Google-Server angefragt (wichtig für die DSGVO)
 - Kommentare und Bewertungen aus, Beispielinhalte gelöscht
 - Automatische Updates für WordPress-Sicherheitsupdates, Plugins und das Eltern-Theme
 - Härtung: kein XML-RPC, keine Code-Bearbeitung im Admin, Benutzernamen nicht auslesbar
 
+### Seiten und Vorlagen
+
+| Adresse | Inhalt |
+|---|---|
+| `/` | Startseite: Spruch mit Motivationsanzeige, Bestseller, Instagram |
+| `/shop/` | alle Produkte |
+| `/ueber-uns/` | kurze Geschichte von halbmotiviert, im Admin frei bearbeitbar |
+| `/impressum/`, `/datenschutz/`, `/agb/`, `/widerrufsbelehrung/`, `/versand-und-zahlung/` | Rechtstexte, zuerst mit Platzhalter |
+| alles Unbekannte | lustige 404-Seite: „Diese Seite war heute nicht motiviert.“ |
+
+Kopf (Logo, Menü, Konto, Warenkorb), Fuß (Rechtstexte, Instagram) und die Coming-Soon-Seite kommen ebenfalls aus dem Theme.
+Texte auf den Seiten änderst du im Admin. Änderungen an den Vorlagen selbst macht man hier im Repository,
+damit sie bei einem `git pull` nicht verloren gehen. Wer im Website-Editor eine Vorlage ändert, überschreibt die Datei aus dem Theme.
+
 ## Nach der Einrichtung
 
 1. **Germanized-Assistent** durchklicken, der beim ersten Aufruf im Admin startet.
-2. **Rechtstexte** anlegen: Impressum, Datenschutz, AGB, Widerrufsbelehrung, Versand und Zahlung.
-   Germanized legt die Seiten an. Die Inhalte brauchen einen Generator oder Anwalt, z. B. für AT die WKO-Muster
-   oder für DE einen Rechtstexte-Dienst.
-3. **E-Mail-Versand einrichten:** Der Container kann keine Mails direkt verschicken. Ohne SMTP kommen
-   Bestellbestätigungen nicht an. Plugin **FluentSMTP** installieren und mit dem Postfach deiner Domain verbinden.
-4. **Zahlungen:** z. B. **WooPayments** oder **Stripe** (Karte, Apple Pay, Google Pay, Klarna) und **PayPal**.
-5. **Print-on-Demand:** Plugin von **Printful** oder **Gelato** installieren, Tassen und Shirts mit den Sprüchen anlegen.
-   Gedruckt und verschickt wird erst bei Bestellung.
+   Wenn er nach Seiten fragt: die vorhandenen Seiten Impressum, AGB usw. auswählen, keine neuen anlegen.
+2. **Rechtstexte einfügen:** Die Platzhalter in Impressum, Datenschutz, AGB, Widerruf, Versand und Zahlung ersetzen,
+   z. B. mit einem Rechtstexte-Generator oder vom Anwalt. Für Österreich gibt es Muster bei der WKO.
+3. **E-Mail-Versand:** **Einstellungen › FluentSMTP** öffnen und mit dem Postfach deiner Domain verbinden.
+   Ohne das kommen keine Bestellbestätigungen an. Danach eine Testmail schicken.
+4. **Stripe verbinden:** **WooCommerce › Einstellungen › Zahlungen › Stripe** und mit deinem Stripe-Konto verbinden.
+   Dort Karte, Apple Pay, Google Pay, Klarna und EPS einschalten. Erst im Testmodus eine Bestellung durchspielen.
+5. **Print-on-Demand:** Wenn du dich für einen Anbieter entschieden hast, dessen Plugin installieren
+   (z. B. Printful oder Gelato) und die Produkte anlegen. Die Startseite zeigt automatisch die beliebtesten.
 6. **Instagram-Bio:** Link auf `halbmotiviert.de` setzen.
 7. **Öffnen:** Wenn alles steht, `./launch.sh`.
 
@@ -128,7 +144,7 @@ Alle Befehle im Ordner `~/www/halbmotiviert/shop`.
 | Status | `docker compose ps` |
 | Logs | `docker compose logs -f wordpress` |
 | Tunnel-Logs | `docker compose logs -f tunnel` |
-| Update dieses Repositorys | `git pull && docker compose up -d` |
+| Update dieses Repositorys | `git pull && ./setup.sh` |
 | Neue Docker-Images | `docker compose pull && docker compose up -d` |
 | WP-CLI | `./wp.sh <befehl>`, z. B. `./wp.sh plugin update --all` |
 | Backup jetzt | `./backup.sh` |

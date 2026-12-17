@@ -4,14 +4,46 @@
 	"settings": {
 		"color": {
 			"palette": [
-				{ "slug": "base", "name": "Creme", "color": "#F4EFE6" },
-				{ "slug": "contrast", "name": "Tinte", "color": "#1F1D1A" },
-				{ "slug": "accent-1", "name": "Rot hell", "color": "#F6DDD7" },
-				{ "slug": "accent-2", "name": "Sand", "color": "#EAD9C7" },
-				{ "slug": "accent-3", "name": "Rot", "color": "#C23A25" },
-				{ "slug": "accent-4", "name": "Grau", "color": "#6B655C" },
-				{ "slug": "accent-5", "name": "Papier", "color": "#FBF8F2" },
-				{ "slug": "accent-6", "name": "Linie", "color": "#DDD5C8" }
+				{
+					"slug": "base",
+					"name": "Creme",
+					"color": "#F4EFE6"
+				},
+				{
+					"slug": "contrast",
+					"name": "Tinte",
+					"color": "#1F1D1A"
+				},
+				{
+					"slug": "accent-1",
+					"name": "Rot hell",
+					"color": "#F6DDD7"
+				},
+				{
+					"slug": "accent-2",
+					"name": "Sand",
+					"color": "#EAD9C7"
+				},
+				{
+					"slug": "accent-3",
+					"name": "Rot",
+					"color": "#C23A25"
+				},
+				{
+					"slug": "accent-4",
+					"name": "Grau",
+					"color": "#6B655C"
+				},
+				{
+					"slug": "accent-5",
+					"name": "Papier",
+					"color": "#FBF8F2"
+				},
+				{
+					"slug": "accent-6",
+					"name": "Linie",
+					"color": "#DDD5C8"
+				}
 			]
 		},
 		"typography": {
@@ -21,8 +53,24 @@
 					"slug": "dm-serif-display",
 					"fontFamily": "\"DM Serif Display\", Georgia, \"Times New Roman\", serif",
 					"fontFace": [
-						{ "fontFamily": "DM Serif Display", "fontStyle": "normal", "fontWeight": "400", "fontDisplay": "swap", "src": ["file:./assets/fonts/dm-serif-display-400.woff2"] },
-						{ "fontFamily": "DM Serif Display", "fontStyle": "italic", "fontWeight": "400", "fontDisplay": "swap", "src": ["file:./assets/fonts/dm-serif-display-400-italic.woff2"] }
+						{
+							"fontFamily": "DM Serif Display",
+							"fontStyle": "normal",
+							"fontWeight": "400",
+							"fontDisplay": "swap",
+							"src": [
+								"file:./assets/fonts/dm-serif-display-400.woff2"
+							]
+						},
+						{
+							"fontFamily": "DM Serif Display",
+							"fontStyle": "italic",
+							"fontWeight": "400",
+							"fontDisplay": "swap",
+							"src": [
+								"file:./assets/fonts/dm-serif-display-400-italic.woff2"
+							]
+						}
 					]
 				},
 				{
@@ -30,12 +78,40 @@
 					"slug": "inter",
 					"fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
 					"fontFace": [
-						{ "fontFamily": "Inter", "fontStyle": "normal", "fontWeight": "400", "fontDisplay": "swap", "src": ["file:./assets/fonts/inter-400.woff2"] },
-						{ "fontFamily": "Inter", "fontStyle": "normal", "fontWeight": "500", "fontDisplay": "swap", "src": ["file:./assets/fonts/inter-500.woff2"] },
-						{ "fontFamily": "Inter", "fontStyle": "normal", "fontWeight": "600", "fontDisplay": "swap", "src": ["file:./assets/fonts/inter-600.woff2"] }
+						{
+							"fontFamily": "Inter",
+							"fontStyle": "normal",
+							"fontWeight": "400",
+							"fontDisplay": "swap",
+							"src": [
+								"file:./assets/fonts/inter-400.woff2"
+							]
+						},
+						{
+							"fontFamily": "Inter",
+							"fontStyle": "normal",
+							"fontWeight": "500",
+							"fontDisplay": "swap",
+							"src": [
+								"file:./assets/fonts/inter-500.woff2"
+							]
+						},
+						{
+							"fontFamily": "Inter",
+							"fontStyle": "normal",
+							"fontWeight": "600",
+							"fontDisplay": "swap",
+							"src": [
+								"file:./assets/fonts/inter-600.woff2"
+							]
+						}
 					]
 				}
 			]
+		},
+		"layout": {
+			"contentSize": "760px",
+			"wideSize": "1200px"
 		}
 	},
 	"styles": {
@@ -57,16 +133,26 @@
 				}
 			},
 			"link": {
-				"color": { "text": "var:preset|color|contrast" },
-				":hover": { "color": { "text": "var:preset|color|accent-3" } }
+				"color": {
+					"text": "var:preset|color|contrast"
+				},
+				":hover": {
+					"color": {
+						"text": "var:preset|color|accent-3"
+					}
+				}
 			},
 			"button": {
 				"color": {
 					"background": "var:preset|color|accent-3",
 					"text": "#FFFFFF"
 				},
-				"border": { "radius": "10px" },
-				"typography": { "fontWeight": "600" },
+				"border": {
+					"radius": "10px"
+				},
+				"typography": {
+					"fontWeight": "600"
+				},
 				":hover": {
 					"color": {
 						"background": "var:preset|color|contrast",
@@ -83,5 +169,14 @@
 				}
 			}
 		}
-	}
+	},
+	"customTemplates": [
+		{
+			"name": "page-plain",
+			"title": "Seite ohne Titel (halbmotiviert)",
+			"postTypes": [
+				"page"
+			]
+		}
+	]
 }
