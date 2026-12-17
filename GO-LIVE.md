@@ -19,7 +19,7 @@ MAIL_FROM=noreply@halbmotiviert.de
 MAIL_FROM_NAME=halbmotiviert
 ```
 
-Dann:
+Dazu kommen die drei `M365_…`-Werte aus Punkt 2. Dann:
 
 ```bash
 cd ~/www/halbmotiviert/shop
@@ -39,31 +39,75 @@ docker compose up -d
 
 ## 2. E-Mail über Microsoft 365
 
-Seit Ende Dezember 2026 schaltet Microsoft die einfache Passwort-Anmeldung für SMTP ab. Der Shop verschickt deshalb
-über die Microsoft-Schnittstelle mit OAuth. FluentSMTP kann das ohne Zusatzkosten.
+`hello@` und `noreply@` sind freigegebene Postfächer. Die haben keine Lizenz und kein Passwort, man kann sich also
+nicht mit ihnen anmelden. Der Shop meldet sich deshalb selbst als App bei Microsoft an und verschickt über
+Microsoft Graph, ohne SMTP. Das erledigt `mu-plugins/halbmotiviert-graph-mail.php`, ohne zusätzliches Plugin.
 
-**Welches Postfach sendet?** Die Anmeldung braucht ein echtes, lizenziertes Postfach.
-- Ist `noreply@` ein eigenes Benutzerkonto mit Lizenz: damit verbinden.
-- Ist `noreply@` nur ein Alias oder ein freigegebenes Postfach: in `.env` `MAIL_FROM=hello@halbmotiviert.de`
-  setzen, `./setup.sh` erneut ausführen und mit `hello@` verbinden.
+Die App darf **nur als `noreply@` senden**, nicht als irgendein anderes Postfach der Firma. Das regelt Schritt C.
 
-**App in Microsoft Entra registrieren** (als globaler Admin):
-1. Im Shop-Admin **Einstellungen › FluentSMTP › Verbindung hinzufügen › Outlook / Office 365** öffnen
-   und die **App Callback URL** kopieren.
-2. https://entra.microsoft.com › **Anwendungen › App-Registrierungen › Neue Registrierung**
+### A. App registrieren (https://entra.microsoft.com, als globaler Admin)
+
+1. **Anwendungen › App-Registrierungen › Neue Registrierung**
    - Name: `halbmotiviert Shop`
    - Kontotypen: **Nur Konten in diesem Organisationsverzeichnis**
-   - Umleitungs-URI: Plattform **Web**, die kopierte Callback URL
-3. **Zertifikate & Geheimnisse › Neuer geheimer Clientschlüssel**, Laufzeit 24 Monate.
-   Den **Wert** sofort kopieren. Einen Kalendereintrag 2 Wochen vor Ablauf setzen.
-4. **API-Berechtigungen**: so wie die FluentSMTP-Anleitung es aktuell beschreibt
-   (https://fluentsmtp.com/docs/setup-outlook-with-fluentsmtp/), dann **Administratorzustimmung erteilen**.
-5. In FluentSMTP **Application (client) ID**, **Directory (tenant) ID** und den geheimen Schlüssel eintragen,
-   **Absender-E-Mail** = `MAIL_FROM`, **Force From Email** an, speichern.
-   Bei der Microsoft-Anmeldung **mit dem Absender-Postfach** anmelden, nicht mit dem Admin-Konto.
-6. FluentSMTP **E-Mail-Test** an eine externe Adresse schicken, z. B. Gmail.
-   In der Mail **Original anzeigen**: SPF, DKIM und DMARC müssen **PASS** zeigen.
-7. In FluentSMTP **E-Mail-Protokoll** an, Aufbewahrung **14 Tage**. Die Protokolle enthalten Kundendaten.
+   - Umleitungs-URI: leer lassen
+2. Auf der Übersichtsseite notieren: **Anwendungs-ID (Client)** und **Verzeichnis-ID (Mandant)**.
+3. **Zertifikate & Geheimnisse › Neuer geheimer Clientschlüssel**, Beschreibung `VPS`, Ablauf 24 Monate.
+   Den **Wert** sofort kopieren, er wird nur einmal angezeigt. Kalendereintrag 2 Wochen vor Ablauf.
+4. **API-Berechtigungen:** hier **nichts** hinzufügen. Steht dort `User.Read`, darf es bleiben.
+   Würdest du hier `Mail.Send` als Anwendungsberechtigung erteilen, dürfte die App als **jedes** Postfach senden.
+5. **Unternehmensanwendungen** › `halbmotiviert Shop` öffnen und die **Objekt-ID** notieren.
+   Achtung: Das ist eine andere ID als auf der Seite der App-Registrierung.
+
+### B. In die `.env` auf dem VPS eintragen
+
+```
+M365_TENANT_ID=<Verzeichnis-ID>
+M365_CLIENT_ID=<Anwendungs-ID>
+M365_CLIENT_SECRET=<Wert des geheimen Schlüssels>
+```
+
+### C. Senderecht nur für `noreply@` (Exchange Online PowerShell)
+
+Auf einem Windows-PC mit PowerShell oder in der **Cloud Shell** im Microsoft 365 Admin Center (Symbol `>_`):
+
+```powershell
+Install-Module ExchangeOnlineManagement -Scope CurrentUser   # nur einmal, in der Cloud Shell nicht nötig
+Connect-ExchangeOnline
+
+$appId    = "<Anwendungs-ID>"
+$objectId = "<Objekt-ID aus Unternehmensanwendungen>"
+
+New-ServicePrincipal -AppId $appId -ObjectId $objectId -DisplayName "halbmotiviert Shop"
+New-ManagementScope -Name "halbmotiviert Shop Absender" -RecipientRestrictionFilter "PrimarySmtpAddress -eq 'noreply@halbmotiviert.de'"
+New-ManagementRoleAssignment -App $appId -Role "Application Mail.Send" -CustomResourceScope "halbmotiviert Shop Absender"
+
+# Prüfen: noreply@ muss InScope = True zeigen, hello@ False
+Test-ServicePrincipalAuthorization -Identity $appId -Resource noreply@halbmotiviert.de | Format-Table
+Test-ServicePrincipalAuthorization -Identity $appId -Resource hello@halbmotiviert.de | Format-Table
+```
+
+Microsoft braucht **30 Minuten bis 2 Stunden**, bis die Berechtigung greift. Vorher kommt beim Test
+`ErrorAccessDenied`, das ist dann normal.
+
+### D. Starten und testen
+
+```bash
+cd ~/www/halbmotiviert/shop
+docker compose up -d                 # übernimmt die neuen Werte aus der .env
+./wp.sh halbmotiviert-mail test deine.adresse@gmail.com
+```
+
+- **Erfolg:** Die Mail kommt von `halbmotiviert <noreply@halbmotiviert.de>`. Klickst du auf Antworten, geht die Antwort an `hello@`.
+  In Gmail **⋮ › Original anzeigen**: SPF, DKIM und DMARC müssen **PASS** zeigen. Gesendete Mails findest du
+  im Ordner „Gesendete Elemente“ von `noreply@`.
+- **Fehlermeldungen:**
+  - `ErrorAccessDenied`: Schritt C fehlt oder greift noch nicht.
+  - `invalid_client`: Schlüssel falsch oder abgelaufen.
+  - `AADSTS700016`: Anwendungs-ID oder Verzeichnis-ID falsch.
+- **Fehler im laufenden Betrieb:** `docker compose logs wordpress | grep halbmotiviert-mail`
+- **Schlüssel erneuern:** In Entra einen neuen Schlüssel anlegen, in die `.env` eintragen, `docker compose up -d`
+  ausführen, dann den alten Schlüssel löschen.
 
 ## 3. DNS für E-Mail (Cloudflare › DNS)
 

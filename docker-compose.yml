@@ -11,6 +11,9 @@ x-wordpress-env: &wordpress-env
   SHOP_EMAIL: ${SHOP_EMAIL:-}
   MAIL_FROM: ${MAIL_FROM:-}
   MAIL_FROM_NAME: ${MAIL_FROM_NAME:-halbmotiviert}
+  M365_TENANT_ID: ${M365_TENANT_ID:-}
+  M365_CLIENT_ID: ${M365_CLIENT_ID:-}
+  M365_CLIENT_SECRET: ${M365_CLIENT_SECRET:-}
   WORDPRESS_CONFIG_EXTRA: |
     // Hinter dem Cloudflare-Tunnel: HTTPS und echte Besucher-IP erkennen.
     if ((isset($$_SERVER['HTTP_X_FORWARDED_PROTO']) && strpos($$_SERVER['HTTP_X_FORWARDED_PROTO'], 'https') !== false)
@@ -38,6 +41,7 @@ x-wordpress-volumes: &wordpress-volumes
   - ./theme:/var/www/html/wp-content/themes/halbmotiviert:ro
   - ./mu-plugins/halbmotiviert-security.php:/var/www/html/wp-content/mu-plugins/halbmotiviert-security.php:ro
   - ./mu-plugins/halbmotiviert-mail.php:/var/www/html/wp-content/mu-plugins/halbmotiviert-mail.php:ro
+  - ./mu-plugins/halbmotiviert-graph-mail.php:/var/www/html/wp-content/mu-plugins/halbmotiviert-graph-mail.php:ro
   - ./config/php.ini:/usr/local/etc/php/conf.d/halbmotiviert.ini:ro
 
 services:

@@ -96,7 +96,8 @@ Das dauert beim ersten Mal ein paar Minuten. Danach:
 - WooCommerce: Euro, Preise inklusive MwSt., Verkauf und Versand nach Österreich und Deutschland
 - **Germanized für WooCommerce**: Pflichtangaben für DE und AT, z. B. Grundpreise, Lieferzeiten,
   Button „zahlungspflichtig bestellen“ und Checkboxen für AGB und Widerruf
-- **Stripe** für Zahlungen, **FluentSMTP** für den E-Mail-Versand, **Limit Login Attempts Reloaded** gegen Passwort-Angriffe
+- **Stripe** für Zahlungen, **Limit Login Attempts Reloaded** gegen Passwort-Angriffe, **Two Factor** für die Zwei-Faktor-Anmeldung
+- **Mailversand über Microsoft 365** (Microsoft Graph, eigenes Plugin in `mu-plugins/`), auch von freigegebenen Postfächern
 - Theme **halbmotiviert**: Creme, Tinte, Rot, DM Serif Display und Inter wie auf Instagram.
   Die Schriften liegen auf deinem Server, es werden keine Google-Server angefragt (wichtig für die DSGVO)
 - Kommentare und Bewertungen aus, Beispielinhalte gelöscht
@@ -123,8 +124,8 @@ damit sie bei einem `git pull` nicht verloren gehen. Wer im Website-Editor eine 
    Wenn er nach Seiten fragt: die vorhandenen Seiten Impressum, AGB usw. auswählen, keine neuen anlegen.
 2. **Rechtstexte einfügen:** Die Platzhalter in Impressum, Datenschutz, AGB, Widerruf, Versand und Zahlung ersetzen,
    z. B. mit einem Rechtstexte-Generator oder vom Anwalt. Für Österreich gibt es Muster bei der WKO.
-3. **E-Mail-Versand:** **Einstellungen › FluentSMTP** öffnen und mit dem Postfach deiner Domain verbinden.
-   Ohne das kommen keine Bestellbestätigungen an. Danach eine Testmail schicken.
+3. **E-Mail-Versand:** App in Microsoft Entra anlegen und die drei `M365_…`-Werte in die `.env` eintragen,
+   Schritt für Schritt in [GO-LIVE.md](GO-LIVE.md). Ohne das kommen keine Bestellbestätigungen an.
 4. **Stripe verbinden:** **WooCommerce › Einstellungen › Zahlungen › Stripe** und mit deinem Stripe-Konto verbinden.
    Dort Karte, Apple Pay, Google Pay, Klarna und EPS einschalten. Erst im Testmodus eine Bestellung durchspielen.
 5. **Print-on-Demand:** Wenn du dich für einen Anbieter entschieden hast, dessen Plugin installieren

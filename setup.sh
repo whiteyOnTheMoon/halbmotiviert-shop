@@ -86,8 +86,13 @@ wp plugin install woocommerce-germanized --activate
 wp language plugin install --all de_DE >/dev/null 2>&1 || true
 wp wc tool run install_pages --user="$ADMIN_USER" >/dev/null 2>&1 || true
 
-step "Weitere Plugins: Stripe (Zahlungen), FluentSMTP (E-Mail-Versand), Login-Schutz, Zwei-Faktor-Anmeldung"
-for plugin in woocommerce-gateway-stripe fluent-smtp limit-login-attempts-reloaded two-factor; do
+step "Weitere Plugins: Stripe (Zahlungen), Login-Schutz, Zwei-Faktor-Anmeldung"
+# Mails gehen über Microsoft 365 (mu-plugins/halbmotiviert-graph-mail.php). FluentSMTP würde das überschreiben.
+if wp plugin is-installed fluent-smtp; then
+  wp plugin deactivate fluent-smtp --quiet || true
+  wp plugin uninstall fluent-smtp --quiet || true
+fi
+for plugin in woocommerce-gateway-stripe limit-login-attempts-reloaded two-factor; do
   wp plugin is-installed "$plugin" >/dev/null 2>&1 || wp plugin install "$plugin"
   wp plugin activate "$plugin" >/dev/null
 done
